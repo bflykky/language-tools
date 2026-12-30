@@ -195,7 +195,6 @@ function useCodegen(
 		getScopeBindings,
 		getDotValueBindings,
 		getIsVapor,
-		getScriptSetupBindingNames,
 		getInheritAttrs,
 		getComponentName,
 	} = analysis;
@@ -348,7 +347,7 @@ function useCodegen(
 			scriptSetup: ir.scriptSetup,
 			isVapor: getIsVapor(),
 			scriptLang: getScriptLang(ir),
-			setupBindings: getScriptSetupBindingNames(),
+			setupBindings: getSetupBindings(),
 			localComponents: getLocalComponents(),
 			localDirectives: getLocalDirectives(),
 			unlistedOptionDirectives: getOptionDirectives().unlisted,
