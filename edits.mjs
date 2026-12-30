@@ -1,0 +1,8 @@
+// node edits.mjs <checkout> - <vue> : CPU ms, the medians of the 42 files added up: a letter in the template; a new variable of the script that the template does not have, in all and in those with `<script setup>`; a variable that it has, renamed in the script only
+import { cpu, files, median, run } from './large.mjs'; const key = [], all = [], unused = [], used = []; let named = 0;
+for (const [f, t0] of files) { let t = t0; const edit = (next, times, warm) => { const T = []; for (let i = 0; i < times; i++) { t = next(i); T.push(cpu(() => run(f, t))); } return median(T.slice(warm)); };
+ const b = t.indexOf('<template'), e = t.lastIndexOf('</template>'); const at = [...t.slice(b, e).matchAll(/\{\{\s*[\w.]+|[:@][\w.-]+="[\w.]+/g)].map(m => b + m.index + m[0].length); const p = at[at.length >> 1]; if (!p) throw new Error('no place for a letter in ' + f); run(f, t);
+ key.push(edit(i => t.slice(0, p + i) + 'x' + t.slice(p + i), 45, 20)); t = t0; run(f, t); const s = /<script[^>]*>/.exec(t0), o = s.index + s[0].length; const isSetup = / setup/.test(s[0]);
+ const T = edit(i => t0.slice(0, o) + `\nconst zz${i} = 1;` + t0.slice(o), 25, 10); all.push(T); if (isSetup) { unused.push(T);
+  const template = t0.slice(b, e); const m = [...t0.slice(o).matchAll(/^(?:const|let|function) (\w+)/gm)].find(m => new RegExp('(?:\\{\\{|[":!(&|?] ?)\\s*' + m[1] + '\\b').test(template)); if (m) { named++; const q = o + m.index + m[0].length; t = t0; run(f, t); used.push(edit(i => t0.slice(0, q) + (i % 2 ? '' : 'x') + t0.slice(q), 25, 10)); } } }
+const sum = a => a.reduce((x, y) => x + y, 0).toFixed(1); console.log(sum(key), sum(all), sum(unused), sum(used), `(${key.length} ${all.length} ${unused.length} ${named} files)`); process.exit();

@@ -1,0 +1,36 @@
+name: Tracked
+on: { push: { branches: [ci/v4-tracked-speed] } }
+env: { BASE: 52f5ede4e6b6447883d1a48c1535875f6a7bea88 }
+jobs:
+  speed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { rep: [1, 2, 3, 4] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - { uses: actions/checkout@v4, with: { path: base, ref: 52f5ede4e6b6447883d1a48c1535875f6a7bea88 } }
+      - { uses: actions/checkout@v4, with: { path: step1, ref: 3b9b4a346333800b99af1dd99f89f90c599ecc61 } }
+      - { uses: actions/checkout@v4, with: { path: final, ref: d5d0b2c56778226f05e98512dd55512c90b2464c } }
+      - run: python3 fetch.py && bash prepare.sh base step1 final
+      - run: |
+          set -e
+          for r in 1 2 3 4 5 6; do for d in $([ $((r % 2)) = 1 ] && echo base step1 final || echo final step1 base); do
+            echo "edit $d $(node edits.mjs $PWD/$d - $PWD/vue)"; echo "open $d $(node open.mjs $PWD/$d - $PWD/vue)"; echo "openForCheck $d $(node open.mjs $PWD/$d - $PWD/vue check)"
+          done; done > out.txt
+          for d in base step1 final; do for r in 1 2 3; do echo "memory $d $(node --expose-gc mem.mjs $PWD/$d - $PWD/vue)"; done; done >> out.txt
+          python3 sum.py out.txt
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { rep: [1, 2] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - { uses: actions/checkout@v4, with: { path: base, ref: 52f5ede4e6b6447883d1a48c1535875f6a7bea88 } }
+      - { uses: actions/checkout@v4, with: { path: final, ref: d5d0b2c56778226f05e98512dd55512c90b2464c } }
+      - run: python3 fetch.py && bash prepare.sh base final
+      - run: |
+          for r in $(seq 14); do for d in $([ $((r % 2)) = 1 ] && echo base final || echo final base); do echo "check $d $(bash check.sh $d)"; done; done > out.txt; cat out.txt; python3 sum.py out.txt
